@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Periodic Table Practice: 1-54</title>
+  <style>
+    :root {
+      --bg: #f5f6f2;
+      --ink: #1d2522;
+      --muted: #62706a;
+      --line: #cfd7d1;
+      --panel: #ffffff;
+      --good: #3a9f62;
+      --bad: #b64a4a;
+      --metal: #eceff1;
+      --alkali: #ffdfe1;
+      --alkaline: #fff0c7;
+      --metalloid: #d9f0df;
+      --nonmetal: #eadff8;
+      --halogen: #dcf6ee;
+      --noble: #dfeefb;
+      --transition: #eef0f2;
+      --post: #e4f0fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    main {
+      width: min(1680px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 20px 0 28px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.55rem, 2.4vw, 2.55rem);
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    .subline {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score {
+      min-width: 118px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      font-weight: 720;
+      text-align: center;
+    }
+
+    button {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    button {
+      min-width: 42px;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: #91a199;
+      background: #f8faf8;
+    }
+
+    .board-wrap {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .periodic-board {
+      display: grid;
+      grid-template-columns: 42px repeat(18, minmax(74px, 1fr));
+      grid-template-rows: 28px repeat(5, 154px);
+      gap: 2px;
+      min-width: 1410px;
+    }
+
+    .axis,
+    .period-label,
+    .group-label {
+      border: 1px solid var(--line);
+      background: #eef1ee;
+      color: #56635d;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .group-label {
+      grid-row: 1;
+    }
+
+    .period-label {
+      grid-column: 1;
+    }
+
+    .element {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto auto auto;
+      gap: 5px;
+      min-width: 0;
+      padding: 7px;
+      border: 1px solid #bfc8c2;
+      border-radius: 6px;
+      background: var(--metal);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.55);
+      transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+
+    .element.correct {
+      border-color: #1f7d48;
+      background: #dbf4e2;
+      box-shadow: inset 0 0 0 2px rgba(58,159,98,0.22);
+    }
+
+    .element.problem {
+      border-color: rgba(182,74,74,0.55);
+    }
+
+    .element.alkali { background: var(--alkali); }
+    .element.alkaline { background: var(--alkaline); }
+    .element.metalloid { background: var(--metalloid); }
+    .element.nonmetal { background: var(--nonmetal); }
+    .element.halogen { background: var(--halogen); }
+    .element.noble { background: var(--noble); }
+    .element.transition { background: var(--transition); }
+    .element.post { background: var(--post); }
+    .element.correct { background: #dbf4e2; }
+
+    .atomic {
+      color: #59665f;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .name {
+      min-height: 28px;
+      color: #32413a;
+      font-size: clamp(0.68rem, 0.72vw, 0.82rem);
+      line-height: 1.08;
+      overflow-wrap: anywhere;
+    }
+
+    .name.hidden-name {
+      color: #708078;
+    }
+
+    .symbol-input {
+      align-self: center;
+      width: 100%;
+      height: 34px;
+      border: 1px solid #bbc6c0;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.88);
+      color: var(--ink);
+      font-size: 1.35rem;
+      font-weight: 760;
+      text-align: center;
+      outline: 0;
+    }
+
+    .small-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    label {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+      color: #5d6b64;
+      font-size: 0.62rem;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      height: 24px;
+      border: 1px solid #bbc6c0;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.9);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.8rem;
+      text-align: center;
+      outline: 0;
+    }
+
+    input:focus {
+      border-color: #5b8c76;
+      box-shadow: 0 0 0 2px rgba(91,140,118,0.18);
+    }
+
+    .field-correct {
+      border-color: var(--good);
+      background: #f4fff6;
+    }
+
+    .field-wrong {
+      border-color: var(--bad);
+      background: #fff5f5;
+    }
+
+    .answer {
+      min-height: 15px;
+      color: #415149;
+      font-size: 0.66rem;
+      line-height: 1.05;
+      visibility: hidden;
+    }
+
+    .show-answers .answer {
+      visibility: visible;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 760px) {
+      main {
+        width: calc(100vw - 18px);
+        padding-top: 12px;
+      }
+
+      header {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .periodic-board {
+        grid-template-columns: 36px repeat(18, 72px);
+        grid-template-rows: 26px repeat(5, 148px);
+        min-width: 1340px;
+      }
+
+      footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Periodic Table Practice: H to Xe</h1>
+        <p class="subline">Fill symbol, atomic number, and rounded atomic mass for elements 1-54.</p>
+      </div>
+      <div class="toolbar" aria-label="Practice controls">
+        <div class="score" id="score">0 / 54</div>
+        <button id="answers" type="button" title="Toggle answers">Answers</button>
+        <button id="reset" type="button" title="Reset all fields">Reset</button>
+      </div>
+    </header>
+
+    <section class="board-wrap" aria-label="Periodic table practice board">
+      <div class="periodic-board" id="board"></div>
+    </section>
+
+    <footer>
+      <span>Correct cards turn green.</span>
+      <span id="mass-note">Mass target: whole number, or .5 when the mass is near the middle.</span>
+    </footer>
+  </main>
+
+  <script>
+    const elements = [
+      { n: 1, symbol: "H", name: "Hydrogen", mass: 1.008, period: 1, group: 1, category: "nonmetal" },
+      { n: 2, symbol: "He", name: "Helium", mass: 4.0026, period: 1, group: 18, category: "noble" },
+      { n: 3, symbol: "Li", name: "Lithium", mass: 6.94, period: 2, group: 1, category: "alkali" },
+      { n: 4, symbol: "Be", name: "Beryllium", mass: 9.0122, period: 2, group: 2, category: "alkaline" },
+      { n: 5, symbol: "B", name: "Boron", mass: 10.81, period: 2, group: 13, category: "metalloid" },
+      { n: 6, symbol: "C", name: "Carbon", mass: 12.011, period: 2, group: 14, category: "nonmetal" },
+      { n: 7, symbol: "N", name: "Nitrogen", mass: 14.007, period: 2, group: 15, category: "nonmetal" },
+      { n: 8, symbol: "O", name: "Oxygen", mass: 15.999, period: 2, group: 16, category: "nonmetal" },
+      { n: 9, symbol: "F", name: "Fluorine", mass: 18.998, period: 2, group: 17, category: "halogen" },
+      { n: 10, symbol: "Ne", name: "Neon", mass: 20.180, period: 2, group: 18, category: "noble" },
+      { n: 11, symbol: "Na", name: "Sodium", mass: 22.990, period: 3, group: 1, category: "alkali" },
+      { n: 12, symbol: "Mg", name: "Magnesium", mass: 24.305, period: 3, group: 2, category: "alkaline" },
+      { n: 13, symbol: "Al", name: "Aluminium", mass: 26.982, period: 3, group: 13, category: "post" },
+      { n: 14, symbol: "Si", name: "Silicon", mass: 28.085, period: 3, group: 14, category: "metalloid" },
+      { n: 15, symbol: "P", name: "Phosphorus", mass: 30.974, period: 3, group: 15, category: "nonmetal" },
+      { n: 16, symbol: "S", name: "Sulfur", mass: 32.06, period: 3, group: 16, category: "nonmetal" },
+      { n: 17, symbol: "Cl", name: "Chlorine", mass: 35.45, period: 3, group: 17, category: "halogen" },
+      { n: 18, symbol: "Ar", name: "Argon", mass: 39.948, period: 3, group: 18, category: "noble" },
+      { n: 19, symbol: "K", name: "Potassium", mass: 39.098, period: 4, group: 1, category: "alkali" },
+      { n: 20, symbol: "Ca", name: "Calcium", mass: 40.078, period: 4, group: 2, category: "alkaline" },
+      { n: 21, symbol: "Sc", name: "Scandium", mass: 44.956, period: 4, group: 3, category: "transition" },
+      { n: 22, symbol: "Ti", name: "Titanium", mass: 47.867, period: 4, group: 4, category: "transition" },
+      { n: 23, symbol: "V", name: "Vanadium", mass: 50.942, period: 4, group: 5, category: "transition" },
+      { n: 24, symbol: "Cr", name: "Chromium", mass: 51.996, period: 4, group: 6, category: "transition" },
+      { n: 25, symbol: "Mn", name: "Manganese", mass: 54.938, period: 4, group: 7, category: "transition" },
+      { n: 26, symbol: "Fe", name: "Iron", mass: 55.845, period: 4, group: 8, category: "transition" },
+      { n: 27, symbol: "Co", name: "Cobalt", mass: 58.933, period: 4, group: 9, category: "transition" },
+      { n: 28, symbol: "Ni", name: "Nickel", mass: 58.693, period: 4, group: 10, category: "transition" },
+      { n: 29, symbol: "Cu", name: "Copper", mass: 63.546, period: 4, group: 11, category: "transition" },
+      { n: 30, symbol: "Zn", name: "Zinc", mass: 65.38, period: 4, group: 12, category: "transition" },
+      { n: 31, symbol: "Ga", name: "Gallium", mass: 69.723, period: 4, group: 13, category: "post" },
+      { n: 32, symbol: "Ge", name: "Germanium", mass: 72.630, period: 4, group: 14, category: "metalloid" },
+      { n: 33, symbol: "As", name: "Arsenic", mass: 74.922, period: 4, group: 15, category: "metalloid" },
+      { n: 34, symbol: "Se", name: "Selenium", mass: 78.971, period: 4, group: 16, category: "nonmetal" },
+      { n: 35, symbol: "Br", name: "Bromine", mass: 79.904, period: 4, group: 17, category: "halogen" },
+      { n: 36, symbol: "Kr", name: "Krypton", mass: 83.798, period: 4, group: 18, category: "noble" },
+      { n: 37, symbol: "Rb", name: "Rubidium", mass: 85.468, period: 5, group: 1, category: "alkali" },
+      { n: 38, symbol: "Sr", name: "Strontium", mass: 87.62, period: 5, group: 2, category: "alkaline" },
+      { n: 39, symbol: "Y", name: "Yttrium", mass: 88.906, period: 5, group: 3, category: "transition" },
+      { n: 40, symbol: "Zr", name: "Zirconium", mass: 91.224, period: 5, group: 4, category: "transition" },
+      { n: 41, symbol: "Nb", name: "Niobium", mass: 92.906, period: 5, group: 5, category: "transition" },
+      { n: 42, symbol: "Mo", name: "Molybdenum", mass: 95.95, period: 5, group: 6, category: "transition" },
+      { n: 43, symbol: "Tc", name: "Technetium", mass: 98, period: 5, group: 7, category: "transition" },
+      { n: 44, symbol: "Ru", name: "Ruthenium", mass: 101.07, period: 5, group: 8, category: "transition" },
+      { n: 45, symbol: "Rh", name: "Rhodium", mass: 102.91, period: 5, group: 9, category: "transition" },
+      { n: 46, symbol: "Pd", name: "Palladium", mass: 106.42, period: 5, group: 10, category: "transition" },
+      { n: 47, symbol: "Ag", name: "Silver", mass: 107.87, period: 5, group: 11, category: "transition" },
+      { n: 48, symbol: "Cd", name: "Cadmium", mass: 112.41, period: 5, group: 12, category: "transition" },
+      { n: 49, symbol: "In", name: "Indium", mass: 114.82, period: 5, group: 13, category: "post" },
+      { n: 50, symbol: "Sn", name: "Tin", mass: 118.71, period: 5, group: 14, category: "post" },
+      { n: 51, symbol: "Sb", name: "Antimony", mass: 121.76, period: 5, group: 15, category: "metalloid" },
+      { n: 52, symbol: "Te", name: "Tellurium", mass: 127.60, period: 5, group: 16, category: "metalloid" },
+      { n: 53, symbol: "I", name: "Iodine", mass: 126.90, period: 5, group: 17, category: "halogen" },
+      { n: 54, symbol: "Xe", name: "Xenon", mass: 131.29, period: 5, group: 18, category: "noble" }
+    ];
+
+    const board = document.querySelector("#board");
+    const score = document.querySelector("#score");
+    const answersButton = document.querySelector("#answers");
+    const resetButton = document.querySelector("#reset");
+
+    function formatMass(value) {
+      const whole = Math.floor(value);
+      const fraction = value - whole;
+      if (fraction >= 0.45 && fraction <= 0.55) {
+        return `${whole + 0.5}`;
+      }
+      return `${Math.round(value)}`;
+    }
+
+    function normalizeNumber(value) {
+      const parsed = Number(String(value).trim());
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function makeInput(className, placeholder, inputMode) {
+      const input = document.createElement("input");
+      input.className = className;
+      input.placeholder = placeholder;
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      if (inputMode) input.inputMode = inputMode;
+      return input;
+    }
+
+    function addAxes() {
+      const corner = document.createElement("div");
+      corner.className = "axis";
+      corner.textContent = "P/G";
+      corner.style.gridColumn = "1";
+      corner.style.gridRow = "1";
+      board.appendChild(corner);
+
+      for (let group = 1; group <= 18; group += 1) {
+        const label = document.createElement("div");
+        label.className = "group-label";
+        label.textContent = group;
+        label.style.gridColumn = String(group + 1);
+        board.appendChild(label);
+      }
+
+      for (let period = 1; period <= 5; period += 1) {
+        const label = document.createElement("div");
+        label.className = "period-label";
+        label.textContent = period;
+        label.style.gridRow = String(period + 1);
+        board.appendChild(label);
+      }
+    }
+
+    function updateField(input, correct) {
+      const hasValue = input.value.trim() !== "";
+      input.classList.toggle("field-correct", hasValue && correct);
+      input.classList.toggle("field-wrong", hasValue && !correct);
+    }
+
+    function checkCard(card) {
+      const element = elements[Number(card.dataset.index)];
+      const symbolInput = card.querySelector("[data-kind='symbol']");
+      const numberInput = card.querySelector("[data-kind='number']");
+      const massInput = card.querySelector("[data-kind='mass']");
+      const targetMass = Number(formatMass(element.mass));
+      const enteredMass = normalizeNumber(massInput.value);
+
+      const atomic = card.querySelector(".atomic");
+      const name = card.querySelector(".name");
+      const symbolOk = symbolInput.value.trim() === element.symbol;
+      const numberOk = normalizeNumber(numberInput.value) === element.n;
+      const massOk = enteredMass !== null && Math.abs(enteredMass - targetMass) < 0.0001;
+      const touched = symbolInput.value || numberInput.value || massInput.value;
+      const allOk = symbolOk && numberOk && massOk;
+
+      atomic.textContent = numberOk ? `Z ${element.n}` : "Z ?";
+      name.textContent = symbolOk ? element.name : "Name appears after symbol";
+      name.classList.toggle("hidden-name", !symbolOk);
+      updateField(symbolInput, symbolOk);
+      updateField(numberInput, numberOk);
+      updateField(massInput, massOk);
+      card.classList.toggle("correct", allOk);
+      card.classList.toggle("problem", Boolean(touched) && !allOk);
+      return allOk;
+    }
+
+    function updateScore() {
+      const complete = [...document.querySelectorAll(".element")].filter(checkCard).length;
+      score.textContent = `${complete} / ${elements.length}`;
+    }
+
+    function renderElements() {
+      board.innerHTML = "";
+      addAxes();
+
+      elements.forEach((element, index) => {
+        const card = document.createElement("article");
+        card.className = `element ${element.category}`;
+        card.dataset.index = String(index);
+        card.style.gridColumn = String(element.group + 1);
+        card.style.gridRow = String(element.period + 1);
+
+        const atomic = document.createElement("div");
+        atomic.className = "atomic";
+        atomic.textContent = "Z ?";
+
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = "Name appears after symbol";
+        name.classList.add("hidden-name");
+
+        const symbolInput = makeInput("symbol-input", "?", "text");
+        symbolInput.dataset.kind = "symbol";
+        symbolInput.maxLength = 2;
+        symbolInput.setAttribute("aria-label", `${element.name} symbol`);
+
+        const fields = document.createElement("div");
+        fields.className = "small-fields";
+
+        const numberLabel = document.createElement("label");
+        numberLabel.textContent = "No.";
+        const numberInput = makeInput("", "1", "numeric");
+        numberInput.dataset.kind = "number";
+        numberInput.setAttribute("aria-label", `${element.name} atomic number`);
+        numberLabel.appendChild(numberInput);
+
+        const massLabel = document.createElement("label");
+        massLabel.textContent = "Mass";
+        const massInput = makeInput("", "1.0", "decimal");
+        massInput.dataset.kind = "mass";
+        massInput.setAttribute("aria-label", `${element.name} atomic mass`);
+        massLabel.appendChild(massInput);
+
+        fields.append(numberLabel, massLabel);
+
+        const answer = document.createElement("div");
+        answer.className = "answer";
+        answer.textContent = `${element.symbol} · ${element.n} · ${formatMass(element.mass)}`;
+
+        card.append(atomic, name, symbolInput, fields, answer);
+        card.addEventListener("input", updateScore);
+        board.appendChild(card);
+      });
+
+      updateScore();
+    }
+
+    answersButton.addEventListener("click", () => {
+      document.body.classList.toggle("show-answers");
+      answersButton.textContent = document.body.classList.contains("show-answers") ? "Hide" : "Answers";
+    });
+
+    resetButton.addEventListener("click", () => {
+      document.querySelectorAll("input").forEach(input => {
+        input.value = "";
+        input.classList.remove("field-correct", "field-wrong");
+      });
+      updateScore();
+    });
+
+    renderElements();
+  </script>
+</body>
+</html>
